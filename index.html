@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>portablesql — Portable SQL toolkit for Go</title>
+    <meta name="description" content="Write your database code once. Run it on MySQL, PostgreSQL, and SQLite.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-bg-dark: #0f1219;
+            --color-bg-dark-2: #161b26;
+            --color-bg-light: #f8f9fb;
+            --color-bg-white: #ffffff;
+            --color-text-primary: #e2e8f0;
+            --color-text-secondary: #94a3b8;
+            --color-text-dark: #1e293b;
+            --color-text-dark-secondary: #64748b;
+            --color-accent: #6366f1;
+            --color-accent-light: #818cf8;
+            --color-accent-glow: rgba(99, 102, 241, 0.15);
+            --color-border: #e2e8f0;
+            --color-border-dark: #2d3548;
+            --color-code-bg: #1e1e2e;
+            --color-card-bg: #ffffff;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            color: var(--color-text-dark);
+            background: var(--color-bg-white);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ===== Header / Hero ===== */
+        .hero {
+            background: linear-gradient(135deg, var(--color-bg-dark) 0%, #1a1f35 50%, #1e2540 100%);
+            color: var(--color-text-primary);
+            padding: 5rem 1.5rem 6rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 60% 40%, var(--color-accent-glow) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero-logo {
+            font-family: var(--font-mono);
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #e2e8f0 0%, var(--color-accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-tagline {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: var(--color-accent-light);
+            margin-bottom: 1.25rem;
+            letter-spacing: 0.01em;
+        }
+
+        .hero-description {
+            font-size: 1.125rem;
+            color: var(--color-text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.7;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.75rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--color-accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-accent-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-border-dark);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: var(--color-text-secondary);
+            transform: translateY(-1px);
+        }
+
+        /* ===== Section base ===== */
+        .section {
+            padding: 5rem 1.5rem;
+        }
+
+        .section-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.75rem;
+            color: var(--color-text-dark);
+            letter-spacing: -0.01em;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--color-text-dark-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ===== Features ===== */
+        .features {
+            background: var(--color-bg-light);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.2s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--color-accent-light);
+            box-shadow: 0 4px 24px rgba(99, 102, 241, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+            font-size: 1.5rem;
+            background: var(--color-accent-glow);
+            color: var(--color-accent);
+        }
+
+        .feature-card h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--color-text-dark);
+        }
+
+        .feature-card p {
+            color: var(--color-text-dark-secondary);
+            font-size: 0.95rem;
+            line-height: 1.65;
+        }
+
+        /* ===== Quick Start ===== */
+        .quickstart {
+            background: var(--color-bg-white);
+        }
+
+        .code-window {
+            max-width: 780px;
+            margin: 0 auto;
+            background: var(--color-code-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .code-titlebar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.85rem 1.25rem;
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .code-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .code-dot--red { background: #ff5f57; }
+        .code-dot--yellow { background: #febc2e; }
+        .code-dot--green { background: #28c840; }
+
+        .code-titlebar span {
+            margin-left: 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+        }
+
+        .code-body {
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        .code-body pre {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            line-height: 1.7;
+            color: #cdd6f4;
+        }
+
+        /* Syntax highlighting classes */
+        .kw { color: #cba6f7; }       /* keywords: package, import, func, type, struct, for, range, var */
+        .fn { color: #89b4fa; }       /* function names */
+        .str { color: #a6e3a1; }      /* strings */
+        .cm { color: #6c7086; }       /* comments */
+        .tp { color: #f9e2af; }       /* types */
+        .op { color: #89dceb; }       /* operators and punctuation */
+        .tag { color: #fab387; }      /* struct tags */
+        .pk { color: #f38ba8; }       /* package/import paths */
+        .ident { color: #cdd6f4; }    /* identifiers */
+        .ns { color: #89b4fa; }       /* namespace prefix (psql.) */
+        .blank { color: #6c7086; }    /* blank identifier _ */
+
+        /* ===== Packages ===== */
+        .packages {
+            background: var(--color-bg-light);
+        }
+
+        .packages-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+        }
+
+        .package-card {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .package-card:hover {
+            border-color: var(--color-accent-light);
+            box-shadow: 0 4px 24px rgba(99, 102, 241, 0.08);
+        }
+
+        .package-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .package-name {
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--color-text-dark);
+        }
+
+        .package-badge {
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.2rem 0.65rem;
+            border-radius: 99px;
+            background: var(--color-accent-glow);
+            color: var(--color-accent);
+            white-space: nowrap;
+        }
+
+        .package-desc {
+            color: var(--color-text-dark-secondary);
+            font-size: 0.9rem;
+        }
+
+        .package-install {
+            display: flex;
+            align-items: center;
+            background: var(--color-bg-light);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--color-text-dark-secondary);
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .package-install code {
+            color: var(--color-text-dark);
+        }
+
+        .package-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.85rem;
+            color: var(--color-accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .package-link:hover {
+            text-decoration: underline;
+        }
+
+        .package-link svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            background: var(--color-bg-dark);
+            color: var(--color-text-secondary);
+            padding: 3rem 1.5rem;
+            text-align: center;
+        }
+
+        .footer-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            font-family: var(--font-mono);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .footer-links a {
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--color-accent-light);
+        }
+
+        .footer-copy {
+            font-size: 0.85rem;
+            color: #4a5568;
+        }
+
+        /* ===== SVG icons inline ===== */
+        .icon-svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 900px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+
+            .packages-grid {
+                grid-template-columns: 1fr;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .hero {
+                padding: 3.5rem 1.25rem 4.5rem;
+            }
+
+            .hero-logo {
+                font-size: 2.25rem;
+            }
+
+            .hero-tagline {
+                font-size: 1.1rem;
+            }
+
+            .hero-description {
+                font-size: 1rem;
+            }
+
+            .section {
+                padding: 3.5rem 1.25rem;
+            }
+
+            .section-title {
+                font-size: 1.6rem;
+            }
+
+            .code-body pre {
+                font-size: 0.75rem;
+            }
+
+            .btn {
+                padding: 0.65rem 1.25rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Hero ===== -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="hero-logo">portablesql</h1>
+            <p class="hero-tagline">Portable SQL toolkit for Go</p>
+            <p class="hero-description">
+                Write your database code once. Run it on MySQL, PostgreSQL, and SQLite.
+            </p>
+            <div class="hero-actions">
+                <a href="#quickstart" class="btn btn-primary">
+                    Get Started
+                </a>
+                <a href="https://github.com/portablesql" class="btn btn-secondary">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    GitHub
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== Features ===== -->
+    <section class="section features">
+        <div class="section-inner">
+            <h2 class="section-title">Why portablesql?</h2>
+            <p class="section-subtitle">A modular SQL toolkit designed for real-world Go applications.</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+                    </div>
+                    <h3>Multi-Database</h3>
+                    <p>Write queries that work across MySQL, PostgreSQL, and SQLite with zero changes. One API, every database.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 00-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>
+                    </div>
+                    <h3>Zero Bloat</h3>
+                    <p>Only download the driver you need. Import sqlite? You won't pull in pgx or mysql dependencies.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+                    </div>
+                    <h3>Type-Safe</h3>
+                    <p>Struct-based ORM with compile-time safety, generics support, and Go 1.23+ iterators.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Quick Start ===== -->
+    <section class="section quickstart" id="quickstart">
+        <div class="section-inner">
+            <h2 class="section-title">Quick Start</h2>
+            <p class="section-subtitle">Get up and running in minutes with a few lines of Go.</p>
+            <div class="code-window">
+                <div class="code-titlebar">
+                    <div class="code-dot code-dot--red"></div>
+                    <div class="code-dot code-dot--yellow"></div>
+                    <div class="code-dot code-dot--green"></div>
+                    <span>main.go</span>
+                </div>
+                <div class="code-body"><pre><span class="kw">package</span> <span class="ident">main</span>
+
+<span class="kw">import</span> (
+    <span class="str">"context"</span>
+
+    <span class="str">"github.com/portablesql/psql"</span>
+    <span class="blank">_</span> <span class="str">"github.com/portablesql/psql-sqlite"</span>
+)
+
+<span class="kw">type</span> <span class="tp">User</span> <span class="kw">struct</span> {
+    <span class="ident">ID</span>    <span class="tp">string</span> <span class="tag">`sql:",key=PRIMARY"`</span>
+    <span class="ident">Name</span>  <span class="tp">string</span> <span class="tag">`sql:"Name,type=VARCHAR,size=255"`</span>
+    <span class="ident">Email</span> <span class="tp">string</span> <span class="tag">`sql:"Email,type=VARCHAR,size=255"`</span>
+}
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+    <span class="ident">be</span>, <span class="blank">_</span> <span class="op">:=</span> <span class="ns">psql</span>.<span class="fn">New</span>(<span class="str">":memory:"</span>)
+    <span class="ident">ctx</span> <span class="op">:=</span> <span class="ident">be</span>.<span class="fn">Context</span>(<span class="ns">context</span>.<span class="fn">Background</span>())
+
+    <span class="cm">// Insert</span>
+    <span class="ident">u</span> <span class="op">:=</span> <span class="op">&amp;</span><span class="tp">User</span>{<span class="ident">ID</span>: <span class="str">"u1"</span>, <span class="ident">Name</span>: <span class="str">"Alice"</span>, <span class="ident">Email</span>: <span class="str">"alice@example.com"</span>}
+    <span class="ns">psql</span>.<span class="fn">Insert</span>(<span class="ident">ctx</span>, <span class="ident">u</span>)
+
+    <span class="cm">// Query</span>
+    <span class="ident">found</span>, <span class="blank">_</span> <span class="op">:=</span> <span class="ns">psql</span>.<span class="fn">Fetch</span>[<span class="tp">User</span>](<span class="ident">ctx</span>, <span class="kw">map</span>[<span class="tp">string</span>]<span class="kw">any</span>{<span class="str">"Email"</span>: <span class="str">"alice@example.com"</span>})
+    <span class="blank">_</span> <span class="op">=</span> <span class="ident">found</span>
+
+    <span class="cm">// Builder</span>
+    <span class="ident">rows</span> <span class="op">:=</span> <span class="ns">psql</span>.<span class="fn">B</span>[<span class="tp">User</span>]().<span class="fn">Where</span>(<span class="str">"Name"</span>, <span class="ns">psql</span>.<span class="tp">Like</span>{<span class="ident">Like</span>: <span class="str">"A%"</span>}).<span class="fn">Each</span>(<span class="ident">ctx</span>)
+    <span class="kw">for</span> <span class="ident">row</span>, <span class="ident">err</span> <span class="op">:=</span> <span class="kw">range</span> <span class="ident">rows</span> {
+        <span class="blank">_</span> <span class="op">=</span> <span class="ident">row</span>
+        <span class="blank">_</span> <span class="op">=</span> <span class="ident">err</span>
+    }
+}</pre></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Packages ===== -->
+    <section class="section packages">
+        <div class="section-inner">
+            <h2 class="section-title">Packages</h2>
+            <p class="section-subtitle">Install only what you need. Each driver is a separate module.</p>
+            <div class="packages-grid">
+                <div class="package-card">
+                    <div class="package-header">
+                        <span class="package-name">psql</span>
+                        <span class="package-badge">core</span>
+                    </div>
+                    <p class="package-desc">Core query builder, ORM, and database abstraction layer.</p>
+                    <div class="package-install"><code>go get github.com/portablesql/psql</code></div>
+                    <a href="https://github.com/portablesql/psql" class="package-link">
+                        View on GitHub
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </a>
+                </div>
+                <div class="package-card">
+                    <div class="package-header">
+                        <span class="package-name">psql-mysql</span>
+                        <span class="package-badge">driver</span>
+                    </div>
+                    <p class="package-desc">MySQL and MariaDB driver integration.</p>
+                    <div class="package-install"><code>go get github.com/portablesql/psql-mysql</code></div>
+                    <a href="https://github.com/portablesql/psql-mysql" class="package-link">
+                        View on GitHub
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </a>
+                </div>
+                <div class="package-card">
+                    <div class="package-header">
+                        <span class="package-name">psql-pgsql</span>
+                        <span class="package-badge">driver</span>
+                    </div>
+                    <p class="package-desc">PostgreSQL driver integration via pgx.</p>
+                    <div class="package-install"><code>go get github.com/portablesql/psql-pgsql</code></div>
+                    <a href="https://github.com/portablesql/psql-pgsql" class="package-link">
+                        View on GitHub
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </a>
+                </div>
+                <div class="package-card">
+                    <div class="package-header">
+                        <span class="package-name">psql-sqlite</span>
+                        <span class="package-badge">driver</span>
+                    </div>
+                    <p class="package-desc">SQLite driver integration for embedded databases.</p>
+                    <div class="package-install"><code>go get github.com/portablesql/psql-sqlite</code></div>
+                    <a href="https://github.com/portablesql/psql-sqlite" class="package-link">
+                        View on GitHub
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Footer ===== -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-logo">portablesql</div>
+            <nav class="footer-links">
+                <a href="https://github.com/portablesql">GitHub Organization</a>
+                <a href="https://github.com/portablesql/psql">Core Library</a>
+                <a href="https://pkg.go.dev/github.com/portablesql/psql">Documentation</a>
+            </nav>
+            <p class="footer-copy">MIT License &middot; portablesql contributors</p>
+        </div>
+    </footer>
+
+</body>
+</html>
